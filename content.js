@@ -193,7 +193,7 @@ const CONTENT = {
 
   traitsTitle: "What you are like",
   traitsIntro: "These are the Big Five, the traits that psychologists use most to describe personality. The black mark shows where your answers place you among 2,841 people in India who took the full test of 300 statements. For two in three of them, the full test landed inside the yellow band.",
-  traitsNote: "The links between traits and travel are small. Age, income and neighbourhood matter more.",
+  traitsNote: "The links between traits and travel are small. Age, income and where people live matter more.",
   portrait: "You come across as {words}.",
   portraitNone: "None of your five traits stands out.",
   middleWord: "in between",
