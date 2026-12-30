@@ -4,8 +4,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const CONTENT = require("../content.js");
 const SCORING = require("../scoring.js");
+const SENDING = require("../send.js");
 
 const { choices, statements } = CONTENT;
 
@@ -136,4 +138,46 @@ test("the board names at most two traits, and only clear ones", () => {
 test("the same row on all 20 statements is noticed", () => {
   assert.equal(SCORING.sameRowThroughout(statements, sameRow(statements, 4)), true);
   assert.equal(SCORING.sameRowThroughout(statements, { ...sameRow(statements, 4), o1: 5 }), false);
+});
+
+// ---------- Sending the answers ----------
+
+/* The questions in the order in which the quiz asks them. */
+const asked = [
+  ...choices.flatMap((c) => (c.id === "lane" ? [c, CONTENT.guess] : [c])),
+  CONTENT.mode,
+  ...statements,
+];
+
+test("sending is either switched off or fully set up", () => {
+  const { form, who } = CONTENT.research;
+  assert.equal(Boolean(form), Boolean(who));
+  if (form) assert.ok(SENDING.target(form));
+});
+
+test("a pre-filled link gives the address and the field, and other links are refused", () => {
+  const start = "https://docs.google.com/forms/d/e/1FAIpQLSc_a-b/viewform";
+  const expected = { address: "https://docs.google.com/forms/d/e/1FAIpQLSc_a-b/formResponse", field: "entry.42" };
+  assert.deepEqual(SENDING.target(`${start}?usp=pp_url&entry.42=word`), expected);
+  assert.deepEqual(SENDING.target(`${start}?entry.42=word`), expected);
+  for (const link of ["", start, "https://forms.gle/abc", "https://example.com/forms/d/e/x/viewform?entry.42=word"]) {
+    assert.equal(SENDING.target(link), null);
+  }
+});
+
+test("a line has one value for each column, whatever is typed as the place", () => {
+  const answers = { ...sameRow(asked, 3), guess: 0, mode: "bus" };
+  const columns = SENDING.columns(asked);
+  for (const place of ["", "New Delhi", 'Pune, "MH", 411001', "=SUM(A1)", "someone@example.com 9876543210"]) {
+    const values = SENDING.line(asked, answers, 1, place).split(",");
+    assert.equal(values.length, columns.length);
+    assert.equal(values[columns.indexOf("guess")], "0");
+    assert.equal(values[columns.indexOf("mode")], "bus");
+    assert.doesNotMatch(values.at(-1), /[\d@="]/);
+  }
+});
+
+test("the README lists the columns that are sent", () => {
+  const readme = readFileSync(`${__dirname}/../README.md`, "utf8");
+  assert.ok(readme.includes(`\n${SENDING.columns(asked).join(",")}\n`));
 });

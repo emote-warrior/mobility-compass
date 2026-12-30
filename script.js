@@ -1,6 +1,6 @@
 /*
   The page: start, 14 questions about the city, halfway point, 20 statements, result.
-  Wording is in content.js and arithmetic in scoring.js.
+  Wording is in content.js, arithmetic in scoring.js and the sending of answers in send.js.
 */
 
 (() => {
@@ -21,9 +21,11 @@
   const questions = steps.filter((s) => s.id);
   const cityCount = questions.filter((s) => s.kind !== "statement").length;
   const page = CONTENT.page;
+  const form = CONTENT.research.who ? SENDING.target(CONTENT.research.form) : null; // null: nothing is ever sent
 
   let step = -1; // -1 is the start page
   let answers = {};
+  let sent = { times: 0, answers: "" }; // how often this tab has sent answers, and the last ones it sent
   let moves = 0; // how many steps this page has added to the browser's history
   let ready = false; // false for a moment after each new question, so that a double tap answers one question only
 
@@ -62,7 +64,7 @@
   /* The answers live in this browser tab only, so that a reload does not lose them. */
   function remember() {
     try {
-      sessionStorage.setItem(STORE, JSON.stringify({ step, answers }));
+      sessionStorage.setItem(STORE, JSON.stringify({ step, answers, sent }));
     } catch (error) {
       // Storage can be switched off. The quiz works without it.
     }
@@ -73,6 +75,7 @@
       const saved = JSON.parse(sessionStorage.getItem(STORE));
       if (saved && saved.answers) {
         answers = saved.answers;
+        sent = saved.sent || sent;
         step = reachable(saved.step);
       }
     } catch (error) {
@@ -424,19 +427,62 @@
     const notices = [weekNotice(c), othersNotice(), t ? contrastNotice(c, t) : null].filter(Boolean);
     const pictureSlot = el("div", { class: "picture", "aria-live": "polite" });
 
-    $("result").replaceChildren(
+    const parts = [
       board(c, line),
       where(c, el("p", null, CONTENT.habit.text), sourceLine(CONTENT.habit.sources)),
       traits,
       el("div", { class: "section" }, el("h2", null, CONTENT.noticeTitle), el("div", { class: `notices of-${notices.length}` }, ...notices)),
+      form && t ? researchPart() : null,
       el(
         "div",
         { class: "actions" },
         el("button", { class: "main", type: "button", onclick: () => showPicture(c, t, line, pictureSlot) }, page.save),
         el("button", { class: "plain", type: "button", onclick: restart }, page.again)
       ),
-      pictureSlot
+      pictureSlot,
+    ];
+    $("result").replaceChildren(...parts.filter(Boolean));
+  }
+
+  /* Offers to send the answers, once the person has seen the result. */
+  function researchPart() {
+    const words = CONTENT.research;
+    const part = el("div", { class: "section" }, el("h2", null, words.title));
+    if (sent.answers === JSON.stringify(answers)) {
+      part.append(el("p", null, words.sent));
+      return part;
+    }
+
+    const place = el("input", { id: "place", type: "text", maxlength: 40, autocomplete: "address-level2" });
+    const button = el("button", { class: "main", type: "submit" }, words.button);
+    const status = el("p", { role: "status", tabindex: -1 });
+    const ask = el(
+      "form",
+      { class: "send" },
+      el("p", null, `${words.text} ${words.who}`),
+      el("label", { class: "label", for: "place" }, words.place),
+      place,
+      button,
+      status
     );
+    ask.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.textContent = "";
+      try {
+        await SENDING.send(form, SENDING.line(questions, answers, sent.times + 1, place.value));
+        sent = { times: sent.times + 1, answers: JSON.stringify(answers) };
+        remember();
+        status.textContent = words.sent;
+        ask.replaceChildren(status);
+        status.focus({ preventScroll: true });
+      } catch (error) {
+        status.textContent = words.failed;
+        button.disabled = false;
+      }
+    });
+    part.append(ask);
+    return part;
   }
 
   function answerAgain() {
@@ -569,6 +615,7 @@
   // ---------- Start ----------
 
   $("begin").addEventListener("click", () => go(0));
+  if (form) $("promise").textContent = CONTENT.research.promise;
   for (const [name, address] of Object.values(CONTENT.sources)) {
     $("sources").append(el("li", null, el("a", { href: address }, name)));
   }

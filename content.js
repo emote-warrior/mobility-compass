@@ -337,6 +337,21 @@ const CONTENT = {
     },
   },
 
+  // ---------- Sending the answers for research ----------
+
+  // Off while form or who is empty: the page then sends nothing and shows none of this. See the README.
+  research: {
+    form: "", // the pre-filled link of a Google Form with one paragraph question
+    who: "", // one sentence that says who collects the answers and what for
+    promise: "Your answers stay on this device unless you choose to send them at the end.",
+    title: "Give your answers to research",
+    text: "Answers like yours can show how people in a city choose, and how well they guess what others would choose. Your 34 answers go to a Google Form without your name, email address or phone number.",
+    place: "Your city or town, if you like",
+    button: "Send my answers",
+    sent: "Your answers are sent. Thank you.",
+    failed: "Your answers were not sent. Check your connection and try again.",
+  },
+
   // ---------- Sources ----------
 
   sources: {

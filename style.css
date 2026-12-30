@@ -421,6 +421,39 @@ button.plain {
   font-weight: 600;
 }
 
+/* The part that sends the answers, when it is switched on. */
+.send {
+  display: grid;
+  justify-items: start;
+}
+
+.send input {
+  width: 100%;
+  max-width: 456px;
+  min-height: 56px;
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.send p + label {
+  margin-top: 24px;
+}
+
+.send button:disabled {
+  background: var(--line);
+  color: var(--paper);
+  cursor: default;
+}
+
+.send button + p {
+  margin-top: 12px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
