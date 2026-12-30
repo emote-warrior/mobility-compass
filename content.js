@@ -58,7 +58,7 @@ const CONTENT = {
     },
     {
       id: "kerb", axis: "x", first: 1,
-      ask: "There is a free strip along the road outside your nearest market. Should it become a wider footpath, or parking?",
+      ask: "There is an empty strip along the road outside your nearest market. Should it become a wider footpath, or parking?",
       options: ["a wider footpath", "parking"],
     },
     {
@@ -166,14 +166,14 @@ const CONTENT = {
     "0,0": "Middle of the road",
     "0,-1": "Tried and tested first",
     "-1,1": "Own vehicles, new ideas",
-    "-1,0": "Own vehicles first",
+    "-1,0": "Own\u00a0vehicles first", // \u00a0 is a space that never breaks across lines
     "-1,-1": "Own vehicles, tried and tested",
   },
   scale: { left: "Own vehicles", right: "Buses and walking", top: "New ideas", bottom: "Tried and tested" },
   whereX: {
     2: "When a city has to choose, you put buses and people on foot ahead of cars and two-wheelers.",
     1: "When a city has to choose, you lean towards buses and people on foot.",
-    0: "You stand midway between cars and two-wheelers on one side and buses and people on foot on the other.",
+    0: "When a city has to choose, you give cars and two-wheelers about as much as buses and people on foot.",
     "-1": "When a city has to choose, you lean towards cars and two-wheelers.",
     "-2": "When a city has to choose, you put cars and two-wheelers ahead of buses and people on foot.",
   },
@@ -185,7 +185,7 @@ const CONTENT = {
     "-2": "You want repairs and proof before anything new.",
   },
   habit: {
-    text: "The pull of the familiar has a name in psychology: status quo bias. When a strike closed parts of the London Underground in 2014, about 1 in 20 of the travellers affected kept the route they had been pushed into trying.",
+    text: "The pull of the familiar has a name in psychology: status quo bias. It can hide a better option. When a strike closed parts of the London Underground in 2014, about 1 in 20 of the travellers affected found a route they preferred and kept using it.",
     sources: ["samuelson", "larcom"],
   },
 
@@ -226,7 +226,7 @@ const CONTENT = {
       word: { high: "organised", low: "spontaneous" },
       high: "You plan, finish what you start and think before you act. A bus that keeps to a timetable suits you better than one that comes when it can.",
       middle: "You plan the things that matter to you and let the rest take its course.",
-      low: "You decide late and act on the moment. That works well where a bus comes every five minutes, and badly where one comes every forty.",
+      low: "You decide late and act on the spur of the moment. That works well where a bus comes every five minutes, and badly where one comes every forty.",
       finding: "Across 34 studies of drivers, people who scored higher on conscientiousness took fewer risks on the road.",
       sources: ["luo"],
     },

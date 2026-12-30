@@ -74,7 +74,8 @@ ul {
   margin: 0;
 }
 
-h2 {
+h2,
+.ask h1 {
   font-size: var(--heading);
   font-weight: 600;
   line-height: 1.15;
@@ -88,7 +89,7 @@ h3 {
 }
 
 p {
-  max-width: 62ch;
+  max-width: 54ch;
   text-wrap: pretty;
 }
 
@@ -104,8 +105,7 @@ a {
   color: var(--soft);
 }
 
-h1:focus,
-h2:focus {
+h1:focus {
   outline: none;
 }
 
@@ -188,6 +188,10 @@ button.plain {
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+.board h1 span {
+  display: inline-block;
 }
 
 .board p {

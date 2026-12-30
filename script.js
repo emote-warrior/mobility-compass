@@ -127,8 +127,8 @@
     if (view === "result") drawResult();
 
     window.scrollTo(0, 0);
-    const heading = $(view).querySelector("h1, h2");
     if (view !== "start") {
+      const heading = $(view).querySelector("h1");
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
@@ -204,7 +204,7 @@
       el(
         "div",
         { class: "ask" },
-        el("div", null, isStatement ? el("p", { class: "label" }, CONTENT.statementAsk) : null, el("h2", null, s.ask)),
+        el("div", null, isStatement ? el("p", { class: "label" }, CONTENT.statementAsk) : null, el("h1", null, s.ask)),
         rows
       )
     );
@@ -223,40 +223,46 @@
 
   const sign = (zone) => Math.sign(zone);
   const placeName = (c) => CONTENT.places[`${sign(c.x.zone)},${sign(c.y.zone)}`];
+  const placeParts = (c) => placeName(c).split(/(?<=,) /); // the best place for a line break is after the comma
 
-  function board(title, line) {
+  function board(c, line) {
+    const title = el("h1", null, ...placeParts(c).flatMap((part) => [el("span", null, part), " "]));
     return el(
       "div",
       { class: "platform" },
-      el("div", { class: "board" }, el("h1", null, title), line ? el("p", null, line) : null),
+      el("div", { class: "board" }, title, line ? el("p", null, line) : null),
       el("div", { class: "edge", "aria-hidden": "true" })
     );
   }
 
+  // Positions run from -1 to 1. The plot goes a little further, so that a dot at the very end is still whole.
+  const EDGE = 1.1;
+  // The thin lines stand halfway between the totals 3 and 4 (leaning starts) and 7 and 8 (firm starts).
+  const ZONE_LINES = [-7.5 / 12, -3.5 / 12, 3.5 / 12, 7.5 / 12];
+
   function plot(c) {
-    const picture = svg("svg", { viewBox: "-1 -1 2 2" });
+    const picture = svg("svg", { viewBox: `${-EDGE} ${-EDGE} ${2 * EDGE} ${2 * EDGE}` });
     const rule = (x1, y1, x2, y2, colour, width) =>
       svg("line", { x1, y1, x2, y2, stroke: colour, "stroke-width": width, "vector-effect": "non-scaling-stroke" });
-    // The thin lines stand halfway between the totals 3 and 4 (leaning starts) and 7 and 8 (firm starts).
-    for (const at of [-7.5 / 12, -3.5 / 12, 3.5 / 12, 7.5 / 12]) {
-      picture.append(rule(at, -1, at, 1, "var(--faint)", 1), rule(-1, at, 1, at, "var(--faint)", 1));
+    for (const at of ZONE_LINES) {
+      picture.append(rule(at, -EDGE, at, EDGE, "var(--faint)", 1), rule(-EDGE, at, EDGE, at, "var(--faint)", 1));
     }
-    picture.append(rule(0, -1, 0, 1, "var(--ink)", 1.5), rule(-1, 0, 1, 0, "var(--ink)", 1.5));
+    picture.append(rule(0, -EDGE, 0, EDGE, "var(--ink)", 1.5), rule(-EDGE, 0, EDGE, 0, "var(--ink)", 1.5));
     picture.append(
-      svg("rect", { x: -1, y: -1, width: 2, height: 2, fill: "none", stroke: "var(--line)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })
+      svg("rect", { x: -EDGE, y: -EDGE, width: 2 * EDGE, height: 2 * EDGE, fill: "none", stroke: "var(--line)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })
     );
     const mark = svg("g", { class: "mark", style: `transform: translate(${c.x.position}px, ${-c.y.position}px)` });
     mark.append(
       svg("ellipse", { rx: c.x.spread, ry: c.y.spread, fill: "var(--yellow)", "fill-opacity": 0.75, stroke: "var(--ink)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }),
-      svg("circle", { r: 0.04, fill: "var(--ink)", stroke: "var(--paper)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })
+      svg("circle", { r: 0.045, fill: "var(--ink)", stroke: "var(--paper)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })
     );
     picture.append(mark);
 
     // Each label sits on the side of its line that the dot is not on.
     const above = c.y.position < 0;
     const left = c.x.position >= 0;
-    const besideX = above ? "bottom: calc(50% + 4px)" : "top: calc(50% + 4px)";
-    const besideY = left ? "right: calc(50% + 8px); text-align: right" : "left: calc(50% + 8px)";
+    const besideX = above ? "bottom: calc(50% + 12px)" : "top: calc(50% + 12px)";
+    const besideY = left ? "right: calc(50% + 12px); text-align: right" : "left: calc(50% + 12px)";
     return el(
       "div",
       { class: "plot", "aria-hidden": "true" }, // the sentences beside it say the same
@@ -287,7 +293,7 @@
   function drawHalfway() {
     const c = SCORING.compass(CONTENT.choices, answers);
     $("halfway").replaceChildren(
-      board(placeName(c), page.halfwayLine),
+      board(c, page.halfwayLine),
       where(
         c,
         el("h2", null, page.halfwayTitle),
@@ -419,7 +425,7 @@
     const pictureSlot = el("div", { class: "picture", "aria-live": "polite" });
 
     $("result").replaceChildren(
-      board(placeName(c), line),
+      board(c, line),
       where(c, el("p", null, CONTENT.habit.text), sourceLine(CONTENT.habit.sources)),
       traits,
       el("div", { class: "section" }, el("h2", null, CONTENT.noticeTitle), el("div", { class: `notices of-${notices.length}` }, ...notices)),
@@ -467,7 +473,7 @@
     pen.fillRect(0, 0, 1080, 1080);
 
     // Board
-    const title = placeName(c).split(/(?<=,) /); // two lines, broken at the comma
+    const title = placeParts(c);
     pen.font = font(700, 72, true);
     const widest = Math.max(...title.map((text) => pen.measureText(text).width));
     const big = font(700, Math.min(72, Math.floor((72 * 888) / widest)), true); // smaller if a line is too long
@@ -480,19 +486,19 @@
     // Compass
     const size = t ? 456 : 600;
     const top = 48 + boardHeight + 64;
-    const half = size / 2;
-    const cx = 48 + half;
-    const cy = top + half;
-    for (const at of [-7.5 / 12, -3.5 / 12, 3.5 / 12, 7.5 / 12]) {
-      line2(cx + at * half, top, cx + at * half, top + size, "faint", 2);
-      line2(48, cy + at * half, 48 + size, cy + at * half, "faint", 2);
+    const cx = 48 + size / 2;
+    const cy = top + size / 2;
+    const unit = size / 2 / EDGE;
+    for (const at of ZONE_LINES) {
+      line2(cx + at * unit, top, cx + at * unit, top + size, "faint", 2);
+      line2(48, cy + at * unit, 48 + size, cy + at * unit, "faint", 2);
     }
     line2(cx, top, cx, top + size, "ink", 3);
     line2(48, cy, 48 + size, cy, "ink", 3);
     pen.strokeStyle = colour("line");
     pen.strokeRect(48, top, size, size);
-    const x = cx + c.x.position * half;
-    const y = cy - c.y.position * half;
+    const x = cx + c.x.position * unit;
+    const y = cy - c.y.position * unit;
     pen.save();
     pen.beginPath();
     pen.rect(48, top, size, size);
@@ -500,7 +506,7 @@
     pen.globalAlpha = 0.75;
     pen.fillStyle = colour("yellow");
     pen.beginPath();
-    pen.ellipse(x, y, c.x.spread * half, c.y.spread * half, 0, 0, Math.PI * 2);
+    pen.ellipse(x, y, c.x.spread * unit, c.y.spread * unit, 0, 0, Math.PI * 2);
     pen.fill();
     pen.globalAlpha = 1;
     pen.lineWidth = 2;
@@ -515,10 +521,10 @@
     pen.strokeStyle = colour("paper");
     pen.stroke();
     const small = font(600, 24);
-    const labelY = c.y.position < 0 ? cy - 12 : cy + 32;
+    const labelY = c.y.position < 0 ? cy - 20 : cy + 36;
     write(CONTENT.scale.left, 60, labelY, small);
     write(CONTENT.scale.right, 48 + size - 12, labelY, small, "ink", "right");
-    const labelX = c.x.position >= 0 ? [cx - 12, "right"] : [cx + 12, "left"];
+    const labelX = c.x.position >= 0 ? [cx - 16, "right"] : [cx + 16, "left"];
     write(CONTENT.scale.top, labelX[0], top + 36, small, "ink", labelX[1]);
     write(CONTENT.scale.bottom, labelX[0], top + size - 16, small, "ink", labelX[1]);
 

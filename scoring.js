@@ -30,7 +30,7 @@ const SCORING = (() => {
       result[axis] = {
         total,
         position: mean / 2, // -1 to +1 on the plot
-        spread: Math.max(sd / Math.sqrt(values.length) / 2, 0.05), // standard error, on the same scale
+        spread: Math.max(sd / Math.sqrt(values.length) / 2, 0.1), // standard error on the same scale, never too small to see
         zone: zone(total),
       };
     }
