@@ -181,3 +181,13 @@ test("the README lists the columns that are sent", () => {
   const readme = readFileSync(`${__dirname}/../README.md`, "utf8");
   assert.ok(readme.includes(`\n${SENDING.columns(asked).join(",")}\n`));
 });
+
+// ---------- The page ----------
+
+test("the page asks for the same version of the stylesheet and of every script", () => {
+  const page = readFileSync(`${__dirname}/../index.html`, "utf8");
+  const links = [...page.matchAll(/(?:src|href)="(\w+\.(?:js|css))(\?v=\d+)?"/g)];
+  assert.equal(links.length, 5);
+  assert.ok(links[0][2]);
+  assert.equal(new Set(links.map((link) => link[2])).size, 1);
+});

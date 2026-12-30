@@ -24,6 +24,8 @@ Answers stay in the browser tab. Nothing is sent or saved until "Collect answers
 
 There is nothing to build or install. Open `index.html` in a browser to see a change, and run `node --test` to check that the questions are still balanced and the scoring still works. Merging to `main` publishes the site.
 
+Before you publish a change to `style.css` or a script, raise the number after `?v=` in `index.html`, in all five links. Browsers keep these files for ten minutes, and somebody who comes back within that time would otherwise get a new page with old files.
+
 ## How it scores
 
 **Compass.** Each choice gives 2, 1, 0, -1 or -2, and six choices add up to a total between -12 and 12. A total up to 3 either way counts as the middle, 4 to 7 as leaning, and 8 or more as firm. Somebody who taps at random lands in the middle of a scale 68 per cent of the time and is called firm 3 per cent of the time. Each end of a scale comes first in three of its six choices, so tapping the same row throughout leads to the middle.
