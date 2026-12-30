@@ -1,45 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>The Mobility Attitude Scale</title>
-  <link rel="stylesheet" href="style.css"/>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobility Compass</title>
+  <meta name="description" content="Make 12 choices that Indian cities face, answer 20 statements about yourself, and see where you stand and how your personality compares.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mobility Compass">
+  <meta property="og:description" content="Where do you stand on how Indian cities should move? 34 questions, about 5 minutes.">
+  <meta property="og:url" content="https://emote-warrior.github.io/mobility-compass/">
+  <meta property="og:image" content="https://emote-warrior.github.io/mobility-compass/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFC20E'/%3E%3Cpath d='M16 4v24M4 16h24' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='22' cy='10' r='5'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <h1>The Mobility Attitude Scale</h1>
-    <p class="subtitle">An instrument that charts your views on city transport priorities and openness to new mobility technologies.</p>
-    <p>Please respond honestly to the following statements using the scale provided. Your result will appear at the end.</p>
-
-    <!-- Progress bar -->
-    <div id="progress-container">
-      <div id="progress-bar">0%</div>
-    </div>
-
-    <form id="surveyForm">
-      <!-- Intro Text -->
-      <div id="intro-text" style="margin-bottom: 30px;">
-        <p><strong>This is not a survey, and the following are not questions.</strong> Instead, you will see a series of statements called propositions, about urban mobility and city transport.</p>
-        <p>Some statements may seem bold or unclear on purpose. Their role is to capture your honest reactions and attitudes about different ideas related to getting around in cities.</p>
-        <p><em>Please respond based on your immediate thoughts and feelings. There are no right or wrong answers, and your responses are anonymous and not recorded.</em></p>
+  <main>
+    <section id="start">
+      <div class="platform">
+        <div class="board">
+          <h1>Mobility Compass</h1>
+          <p>34 questions, about 5 minutes</p>
+        </div>
+        <div class="edge" aria-hidden="true"></div>
+        <div class="aside">
+          <p>Make 12 choices that Indian cities face, then answer 20 short statements about yourself. You will see where you stand, and how you score on the five personality traits that psychologists use most.</p>
+          <button class="main" id="begin" type="button">Start</button>
+          <p class="label">Your answers stay on this device. Nothing is sent or saved anywhere else.</p>
+          <noscript><p class="label">This quiz needs JavaScript. Please turn it on and load the page again.</p></noscript>
+        </div>
       </div>
+    </section>
 
-      <!-- Questions and submit button will be dynamically added here -->
-    </form>
+    <section id="question" hidden></section>
+    <section id="halfway" hidden></section>
+    <section id="result" hidden></section>
 
-    <!-- Inline error display -->
-    <div id="error-box" style="color: red; font-weight: bold; margin-top: 10px; text-align: center;"></div>
+    <section id="how">
+      <h2>How it works</h2>
+      <div class="columns">
+        <div>
+          <h3>The compass</h3>
+          <p>Twelve choices place you on two scales. One is about who gets the street: cars and two-wheelers, or buses and people on foot. The other is about how a city should change: with what is tried and tested, or with new ideas. Each scale is the average of six choices. The choices were written for this quiz and have not yet been tested on a large group.</p>
+        </div>
+        <div>
+          <h3>The five traits</h3>
+          <p>Psychologists call them the Big Five. The 20 statements come from the International Personality Item Pool, a public collection made for research. They were picked with the answers of 2,841 people in India who took the full test of 300 statements. When these 20 put somebody clearly above or below the middle on a trait, the full test did the same about 9 times in 10. Sixteen of them were checked again on another 5,331 people in India and held up.</p>
+        </div>
+        <div>
+          <h3>Who you are compared with</h3>
+          <p>The same 2,841 people. They took the test online, in English, between 2001 and 2011, and most were between 18 and 41 years old. They chose to take it, so they do not represent the whole country.</p>
+        </div>
+        <div>
+          <h3>What it cannot tell you</h3>
+          <p>Four statements give a rough reading of a trait, and this is no diagnosis. Personality also explains only a small part of how people travel. In a study in Gothenburg, Sweden, age, income and neighbourhood mattered much more.</p>
+        </div>
+      </div>
+      <details>
+        <summary>Sources</summary>
+        <ul id="sources">
+          <li>Statements: <a href="https://ipip.ori.org/">International Personality Item Pool</a>, public domain</li>
+          <li>Answers from India: <a href="https://osf.io/tbmh5/">J. A. Johnson’s open data for the IPIP-NEO test</a></li>
+        </ul>
+      </details>
+    </section>
+  </main>
 
-    <!-- Results -->
-    <div id="results" style="display: none;">
-      <h2>Your Mobility Compass Result</h2>
-      <canvas id="mobilityChart" width="400" height="400"></canvas>
-      <p id="interpretation"></p>
-    </div>
-  </div>
-
+  <script src="content.js"></script>
+  <script src="scoring.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
