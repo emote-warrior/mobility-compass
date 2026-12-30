@@ -149,10 +149,10 @@ const asked = [
   ...statements,
 ];
 
-test("sending is either switched off or fully set up", () => {
+test("sending is either switched off or set up with a link that works", () => {
   const { form, who } = CONTENT.research;
-  assert.equal(Boolean(form), Boolean(who));
   if (form) assert.ok(SENDING.target(form));
+  assert.equal(who.split("{site}").length, 2);
 });
 
 test("a pre-filled link gives the address and the field, and other links are refused", () => {

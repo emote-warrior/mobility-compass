@@ -22,7 +22,7 @@ const CONTENT = {
     guessNote: "0 means nobody and 10 means everybody.",
     halfwayLine: "This is where you stand on the compass.",
     halfwayTitle: "Next, what you are like",
-    halfwayText: "Say how accurate each statement is about you. Answer as you are now, and not as you wish to be. It takes about 2 minutes.",
+    halfwayText: "Say how accurate each statement is about you. Answer as you are now, not as you wish to be. It takes about 2 minutes.",
     plotNote: "The dot is you. The yellow area grows when your answers point different ways. The thin lines mark where leaning starts and where a position becomes firm.",
     pictureNote: "To save the picture, press and hold it, or ",
     pictureLink: "download it",
@@ -185,14 +185,14 @@ const CONTENT = {
     "-2": "You want repairs and proof before anything new.",
   },
   habit: {
-    text: "The pull of the familiar has a name in psychology: status quo bias. It can hide a better option. When a strike closed parts of the London Underground in 2014, about 1 in 20 of the travellers affected found a route they preferred and kept using it.",
+    text: "Psychologists call the pull of the familiar status quo bias. It can hide a better option. When a strike closed parts of the London Underground in 2014, about 1 in 20 of the travellers affected found a route they preferred and kept using it.",
     sources: ["samuelson", "larcom"],
   },
 
   // ---------- Result: the five traits ----------
 
   traitsTitle: "What you are like",
-  traitsIntro: "These are the Big Five, the traits that psychologists use most to describe personality. The black mark shows where your answers place you among 2,841 people in India who took the full test of 300 statements. For two in three of them, the full test landed inside the yellow band.",
+  traitsIntro: "These are the Big Five, the traits that psychologists use most to describe personality. The black mark shows where your answers place you among 2,841 people in India who took the full test of 300 statements. The yellow band allows for error: the full test landed inside it for two in three of them.",
   traitsNote: "The links between traits and travel are small. Age, income and where people live matter more.",
   portrait: "You come across as {words}.",
   portraitNone: "None of your five traits stands out.",
@@ -234,7 +234,7 @@ const CONTENT = {
       name: "Extraversion",
       about: "Company, crowds and high spirits",
       word: { high: "extroverted", low: "introverted" },
-      high: "You make friends easily and crowds do not put you off. For you a full coach is company.",
+      high: "You make friends easily and crowds do not put you off. A full coach may feel like company to you.",
       middle: "You enjoy company, and you also like a trip with nobody to talk to.",
       low: "You prefer fewer people around you. A packed coach may tire you more than the distance does.",
       finding: "On trains near Chicago, people who were asked to talk to a stranger enjoyed the trip more than people who were asked to sit alone, whatever their personality. Other travellers had expected the opposite.",
@@ -254,7 +254,7 @@ const CONTENT = {
       name: "Emotional stability",
       about: "Calm under pressure, the opposite of neuroticism",
       word: { high: "calm", low: "easily stressed" },
-      high: "You keep your cool when things go wrong. A stalled train is a delay, and you find something else to do.",
+      high: "You keep your cool when things go wrong. If your train stalls, you find something else to do.",
       middle: "You take most delays well, and on some days they still get to you.",
       low: "Pressure and small irritations reach you quickly. A late train with no announcement is harder on you than on most people around you.",
       finding: "Among 56 rail commuters into New York, those whose journeys were harder to predict were more stressed, and tests of their saliva showed the same.",
@@ -271,7 +271,7 @@ const CONTENT = {
     differ: {
       title: "Your view and your weekday differ",
       text: "You lean towards {view}, yet on most weekdays you go {by}. Many people are in the same position: in a survey in Ghent, Belgium, about half of 1,656 people had made their last leisure trip by a mode they did not prefer. The discomfort of such a gap is called cognitive dissonance, and travellers ease it more often by changing their view than by changing how they travel.",
-      ask: { own: "What would have to change on your route for you to change the travel instead?", shared: "What would make you choose to go {by} even with a car at the door?" },
+      ask: { own: "What would have to change on your route for you to travel differently?", shared: "What would make you choose to go {by} even with a car at the door?" },
       sources: ["devos", "kroesen"],
     },
     agree: {
@@ -339,13 +339,15 @@ const CONTENT = {
 
   // ---------- Sending the answers for research ----------
 
-  // Off while form or who is empty: the page then sends nothing and shows none of this. See the README.
+  // Answers leave the device only when somebody presses the button. To switch this off, empty form. See the README.
   research: {
-    form: "", // the pre-filled link of a Google Form with one paragraph question
-    who: "", // one sentence that says who collects the answers and what for
-    promise: "Your answers stay on this device unless you choose to send them at the end.",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSfn5aFaAYMAFmYl2h-k4efGWYxM7U1zx2eLWjtUSELB0nWvlw/viewform?usp=pp_url&entry.1070802732=word",
+    promiseOff: "Your answers stay on this device. Nothing is sent or saved anywhere else.", // on the start page when form is empty
     title: "Give your answers to research",
-    text: "Answers like yours can show how people in a city choose, and how well they guess what others would choose. Your 34 answers go to a Google Form without your name, email address or phone number.",
+    why: "Answers like yours can show how people in a city choose, and how well they guess what others would choose.",
+    who: "The answers go to the researcher behind {site}, who studies how people travel in Indian cities.",
+    site: ["yellowmousepad.in", "https://yellowmousepad.in/"],
+    how: "All 34 answers are sent through a Google Form, without your name, email address or phone number. The form does not show who sent them, so they cannot be removed later.",
     place: "Your city or town, if you like",
     button: "Send my answers",
     sent: "Your answers are sent. Thank you.",

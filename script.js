@@ -21,7 +21,7 @@
   const questions = steps.filter((s) => s.id);
   const cityCount = questions.filter((s) => s.kind !== "statement").length;
   const page = CONTENT.page;
-  const form = CONTENT.research.who ? SENDING.target(CONTENT.research.form) : null; // null: nothing is ever sent
+  const form = SENDING.target(CONTENT.research.form); // null: nothing is ever sent
 
   let step = -1; // -1 is the start page
   let answers = {};
@@ -453,13 +453,15 @@
       return part;
     }
 
+    const [before, after] = words.who.split("{site}");
     const place = el("input", { id: "place", type: "text", maxlength: 40, autocomplete: "address-level2" });
     const button = el("button", { class: "main", type: "submit" }, words.button);
     const status = el("p", { role: "status", tabindex: -1 });
     const ask = el(
       "form",
       { class: "send" },
-      el("p", null, `${words.text} ${words.who}`),
+      el("p", null, `${words.why} ${before}`, el("a", { href: words.site[1] }, words.site[0]), after),
+      el("p", null, words.how),
       el("label", { class: "label", for: "place" }, words.place),
       place,
       button,
@@ -615,7 +617,7 @@
   // ---------- Start ----------
 
   $("begin").addEventListener("click", () => go(0));
-  if (form) $("promise").textContent = CONTENT.research.promise;
+  if (!form) $("promise").textContent = CONTENT.research.promiseOff;
   for (const [name, address] of Object.values(CONTENT.sources)) {
     $("sources").append(el("li", null, el("a", { href: address }, name)));
   }

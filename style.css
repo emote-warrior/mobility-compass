@@ -421,7 +421,7 @@ button.plain {
   font-weight: 600;
 }
 
-/* The part that sends the answers, when it is switched on. */
+/* The part that sends the answers. */
 .send {
   display: grid;
   justify-items: start;
@@ -440,6 +440,11 @@ button.plain {
   border-radius: 0;
 }
 
+.send p + p,
+.send button + p {
+  margin-top: 12px;
+}
+
 .send p + label {
   margin-top: 24px;
 }
@@ -448,10 +453,6 @@ button.plain {
   background: var(--line);
   color: var(--paper);
   cursor: default;
-}
-
-.send button + p {
-  margin-top: 12px;
 }
 
 .actions {

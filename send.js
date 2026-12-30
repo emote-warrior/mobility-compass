@@ -1,6 +1,6 @@
 /*
   Sends one person's answers to a Google Form, and only when that person presses the button for it.
-  It is off until content.js has the link of a form. The README says how to switch it on.
+  The link of the form is in content.js. The README says how to change it or switch the sending off.
 */
 
 const SENDING = (() => {

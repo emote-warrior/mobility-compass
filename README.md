@@ -9,7 +9,7 @@ It asks 34 questions:
 - 1 question about the usual way of travelling on a weekday.
 - 20 short statements that measure the Big Five personality traits.
 
-Answers stay in the browser tab. Nothing is sent or saved until "Collect answers" below is switched on.
+Answers stay in the browser tab. They leave it only when somebody presses "Send my answers" on the result page.
 
 ## Change it
 
@@ -19,7 +19,7 @@ Answers stay in the browser tab. Nothing is sent or saved until "Collect answers
 | `index.html` | The start page and "How it works" |
 | `scoring.js` | The arithmetic and the comparison with India |
 | `script.js` | The pages, the plot and the picture to save |
-| `send.js` | The sending of answers, switched off at present |
+| `send.js` | The sending of answers |
 | `style.css` | The look |
 
 There is nothing to build or install. Open `index.html` in a browser to see a change, and run `node --test` to check that the questions are still balanced and the scoring still works. Merging to `main` publishes the site.
@@ -34,21 +34,23 @@ Before you publish a change to `style.css` or a script, raise the number after `
 
 ## Collect answers
 
-The quiz can send answers to a Google Form, one person at a time and only when that person presses a button on the result page. To switch it on:
-
-1. Make a Google Form with one paragraph question. Leave "Limit to 1 response" and the collection of email addresses off, because the first asks people to sign in and the second records who they are.
-2. Click Publish, then Manage, and let anyone with the link respond.
-3. Click More, then "Pre-fill form", type any word in the field, click "Get link" and copy the link.
-4. In `content.js`, paste the link into `research.form`. In `research.who`, write one sentence that says who collects the answers and what for.
-5. Finish the quiz once, send the answers and look for them in the form. Google does not tell the quiz whether a form took the answers, so only this test shows that it works.
-
-The start page then promises that answers stay on the device unless the person chooses to send them. Each person arrives as one line of text. In the sheet behind the form, "Split text to columns" turns the lines into these columns:
+At the end people can send their answers to a Google Form. Each person arrives in the sheet behind the form as one line of text. "Split text to columns" turns the lines into these columns:
 
 ```
 version,time,lane,guess,trial,project,leftover,kerb,street,parking,crossing,evening,train,signal,routes,mode,o1,e1,c1,s1,a1,o2,e2,c2,s2,a2,o3,e3,c3,s3,a3,o4,e4,c4,s4,a4,place
 ```
 
-For the 12 choices and the 20 statements, 1 is the top row on the screen and 5 the bottom row. `guess` runs from 0 to 10. `time` is 1 when a browser tab sends for the first time, so keep only those lines to count each person once.
+For the 12 choices and the 20 statements, 1 is the top row on the screen and 5 the bottom row. `guess` runs from 0 to 10. `time` is 1 when a browser tab sends for the first time, so keep only those lines to count each person once. A 0 marks a test.
+
+To stop collecting, empty `research.form` in `content.js`. The quiz then sends nothing and does not ask.
+
+To use another form:
+
+1. Make a Google Form with one paragraph question. Leave "Limit to 1 response" and the collection of email addresses off, because the first asks people to sign in and the second records who they are.
+2. Click Publish, then Manage, and let anyone with the link respond.
+3. Click More, then "Pre-fill form", type any word in the field, click "Get link" and copy the link.
+4. Paste the link into `research.form` in `content.js`, and check that `research.who` still says who collects the answers and what for.
+5. Finish the quiz once, send the answers and look for them in the form. Google does not tell the quiz whether a form took the answers, so only this test shows that it works.
 
 ## What still needs checking
 
