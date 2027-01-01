@@ -1,12 +1,12 @@
 /*
   All the arithmetic of the quiz. No wording and no page code lives here,
-  so that tests/scoring.test.js can check it on its own.
+  so that tests/quiz.test.js can check it on its own.
 
   Every answer is stored as the row that was tapped, 1 (top) to 5 (bottom).
 */
 
 const SCORING = (() => {
-  // ---------- The compass: six choices on each scale ----------
+  // ---------- The compass: six statements on each scale ----------
 
   // A scale total runs from -12 to +12. Someone who taps at random stays within
   // 3 of the middle about two times in three, so up to 3 counts as the middle.
@@ -19,11 +19,11 @@ const SCORING = (() => {
     return total < 0 ? -size : size;
   }
 
-  /* choices: [{ id, axis: "x" or "y", first: 1 or -1 }]. "first" says which end the top row points to. */
-  function compass(choices, answers) {
+  /* views: [{ id, axis: "x" or "y", key: 1 or -1 }]. key is the end that agreeing points to. */
+  function compass(views, answers) {
     const result = {};
     for (const axis of ["x", "y"]) {
-      const values = choices.filter((c) => c.axis === axis).map((c) => (3 - answers[c.id]) * c.first); // -2 to +2
+      const values = views.filter((v) => v.axis === axis).map((v) => (answers[v.id] - 3) * v.key); // -2 to +2
       const total = values.reduce((a, b) => a + b, 0);
       const mean = total / values.length;
       const sd = Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (values.length - 1));

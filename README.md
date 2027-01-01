@@ -4,8 +4,8 @@ A quiz about how Indian cities should move and about the person answering. It ta
 
 It asks 34 questions:
 
-- 12 choices between two things a city could do, six on each scale of the compass. One scale runs from own vehicles to buses and walking, the other from tried and tested to new ideas.
-- 1 guess of how many people out of 10 would give a new lane to buses, asked right after the person's own answer.
+- 12 statements about cities to agree or disagree with, six on each scale of the compass. One scale runs from own vehicles to buses and walking, the other from tried and tested to new ideas. People learn about the two scales after they have answered, because knowing them could steer the answers.
+- 1 guess of how many people out of 10 would agree that a good street is one where cars go slowly, asked right after the person's own answer.
 - 1 question about the usual way of travelling on a weekday.
 - 20 short statements that measure the Big Five personality traits.
 
@@ -28,7 +28,7 @@ Before you publish a change to `style.css` or a script, raise the number after `
 
 ## How it scores
 
-**Compass.** Each choice gives 2, 1, 0, -1 or -2, and six choices add up to a total between -12 and 12. A total up to 3 either way counts as the middle, 4 to 7 as leaning, and 8 or more as firm. Somebody who taps at random lands in the middle of a scale 68 per cent of the time and is called firm 3 per cent of the time. Each end of a scale comes first in three of its six choices, so tapping the same row throughout leads to the middle.
+**Compass.** Each statement gives 2, 1, 0, -1 or -2, and six statements add up to a total between -12 and 12. A total up to 3 either way counts as the middle, 4 to 7 as leaning, and 8 or more as firm. Somebody who taps at random lands in the middle of a scale 68 per cent of the time and is called firm 3 per cent of the time. Three of the six statements on a scale point each way, so agreeing with everything leads to the middle.
 
 **Traits.** The statements come from the [International Personality Item Pool](https://ipip.ori.org/), which is in the public domain. The black mark shows the share of 2,841 people in India who scored lower on the same four statements. The yellow band is wide enough that the full test of 300 statements landed inside it for two people in three. `analysis/india-comparison.js` rebuilds these numbers from [J. A. Johnson's open data](https://osf.io/tbmh5/).
 
@@ -37,10 +37,10 @@ Before you publish a change to `style.css` or a script, raise the number after `
 At the end people can send their answers to a Google Form. Each person arrives in the sheet behind the form as one line of text. "Split text to columns" turns the lines into these columns:
 
 ```
-version,time,lane,guess,trial,project,leftover,kerb,street,parking,crossing,evening,train,signal,routes,mode,o1,e1,c1,s1,a1,o2,e2,c2,s2,a2,o3,e3,c3,s3,a3,o4,e4,c4,s4,a4,place
+version,time,wide,fail,metro,counter,parking,electric,slow,guess,works,freedom,computers,entry,waste,mode,o1,e1,c1,s1,a1,o2,e2,c2,s2,a2,o3,e3,c3,s3,a3,o4,e4,c4,s4,a4,place
 ```
 
-For the 12 choices and the 20 statements, 1 is the top row on the screen and 5 the bottom row. `guess` runs from 0 to 10. `time` is 1 when a browser tab sends for the first time, so keep only those lines to count each person once. A 0 marks a test.
+For the statements, 1 is the top row on the screen and 5 the bottom row. `guess` runs from 0 to 10. `time` is 1 when a browser tab sends for the first time, so keep only those lines to count each person once. A 0 marks a test.
 
 To stop collecting, empty `research.form` in `content.js`. The quiz then sends nothing and does not ask.
 
@@ -54,7 +54,7 @@ To use another form:
 
 ## What still needs checking
 
-- The 12 choices were written for this quiz. After 150 to 300 answers, check that the six choices on each scale go together and that no choice gets the same answer from nearly everybody.
+- The 12 statements about cities were written for this quiz. After 150 to 300 answers, check that the six statements on each scale go together and that no statement gets the same answer from nearly everybody.
 - The 2,841 people chose to take the test online, in English, between 2001 and 2011. They do not represent the whole country.
 - Somebody who taps at random on the 20 statements still gets a trait result. Only the same row on all 20 is caught.
 

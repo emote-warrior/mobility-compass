@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mobility Compass</title>
-  <meta name="description" content="Make 12 choices that Indian cities face and say how well 20 statements describe you, then see where you stand and how your personality compares.">
+  <meta name="description" content="Agree or disagree with 12 statements about cities and say how well 20 statements describe you, then see where you stand and how your personality compares.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mobility Compass">
   <meta property="og:description" content="Where do you stand on how Indian cities should move? 34 questions, about 5 minutes.">
@@ -21,12 +21,12 @@
     <section id="start">
       <div class="platform">
         <div class="board">
-          <h1>Mobility Compass</h1>
+          <h1 id="name">Mobility Compass</h1>
           <p>34 questions, about 5 minutes</p>
         </div>
         <div class="edge" aria-hidden="true"></div>
         <div class="aside">
-          <p>First come choices that Indian cities face, such as who gets an extra lane. Then you say how well some short statements describe you. At the end you see where you stand, and how you score on the five personality traits that psychologists use most.</p>
+          <p>First come 12 short statements about cities. Some are bold on purpose, so go with your first reaction. Then you say how well 20 more statements describe you. At the end you see where you stand, and how you score on the five personality traits that psychologists use most.</p>
           <button class="main" id="begin" type="button">Start</button>
           <p class="label" id="promise">Your answers stay on this device unless you choose to send them at the end.</p>
           <noscript><p class="label">This quiz needs JavaScript. Please turn it on and load the page again.</p></noscript>
@@ -43,7 +43,8 @@
       <div class="columns">
         <div>
           <h3>The compass</h3>
-          <p>Twelve choices place you on two scales. One is about who gets the street: cars and two-wheelers, or buses and people on foot. The other is about how a city should change: with what is tried and tested, or with new ideas. Each scale is the average of six choices. The choices were written for this quiz and have not yet been tested on a large group.</p>
+          <p id="scales-later">You learn what the statements about cities measure when you see your result. Knowing it now could steer your answers.</p>
+          <p id="scales" hidden>The 12 statements about cities place you on two scales. One is about who gets the street: cars and two-wheelers, or buses and people on foot. The other is about how a city should change: with what is tried and tested, or with new ideas. Each scale is the average of six statements, three pointing each way, because people tend to agree with a statement whatever it says. The statements were written for this quiz and have not yet been tested on a large group.</p>
         </div>
         <div>
           <h3>The five traits</h3>

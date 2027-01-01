@@ -22,6 +22,7 @@ const CONTENT = {
     guessNote: "0 means nobody and 10 means everybody.",
     halfwayLine: "This is where you stand on the compass.",
     halfwayTitle: "Next, what you are like",
+    scales: "The 12 statements put you on two scales. One runs from own vehicles to buses and walking, the other from what is tried and tested to new ideas.",
     halfwayText: "Say how accurate each statement is about you. Answer as you are now, not as you wish to be. It takes about 2 minutes.",
     plotNote: "The dot is you. The yellow area grows when your answers point different ways. The thin lines mark where leaning starts and where a position becomes firm.",
     pictureNote: "To save the picture, press and hold it, or ",
@@ -32,76 +33,31 @@ const CONTENT = {
 
   // ---------- Part 1: the city ----------
 
-  // axis x: 1 is buses and walking, -1 is own vehicles. axis y: 1 is new ideas, -1 is tried and tested.
-  // "first" is the end that the first option points to. Each end comes first three times out of six,
-  // so tapping the top row every time leads to the middle of the compass.
-  choices: [
-    {
-      id: "lane", axis: "x", first: 1,
-      ask: "A busy road is getting one extra lane. Should it be for buses only, or for all vehicles?",
-      options: ["buses only", "all vehicles"],
-    },
-    {
-      id: "trial", axis: "y", first: 1,
-      ask: "A street idea has worked well in another country. Should your city try it next month, or wait until another Indian city has tried it?",
-      options: ["try it next month", "wait"],
-    },
-    {
-      id: "project", axis: "x", first: -1,
-      ask: "There is money for one project this year. Should it pay for a flyover at the busiest crossing, or for more buses on the busiest routes?",
-      options: ["the flyover", "more buses"],
-    },
-    {
-      id: "leftover", axis: "y", first: -1,
-      ask: "Some money is left over at the end of the year. Should the city repair what it already has, or test a new idea?",
-      options: ["repair what it has", "test a new idea"],
-    },
-    {
-      id: "kerb", axis: "x", first: 1,
-      ask: "There is an empty strip along the road outside your nearest market. Should it become a wider footpath, or parking?",
-      options: ["a wider footpath", "parking"],
-    },
-    {
-      id: "street", axis: "y", first: 1,
-      ask: "The city offers to redesign the street you live on. Would you take the new design, or keep the street as it is?",
-      options: ["take the new design", "keep it as it is"],
-    },
-    {
-      id: "parking", axis: "x", first: -1,
-      ask: "Should parking on a busy street be free, or charged by the hour?",
-      options: ["free", "charged by the hour"],
-    },
-    {
-      id: "crossing", axis: "y", first: -1,
-      ask: "Who should run a busy crossing: a police officer, or a signal that sets its own timing with cameras?",
-      options: ["a police officer", "the automatic signal"],
-    },
-    {
-      id: "evening", axis: "x", first: 1,
-      ask: "A crowded market street could be kept for people on foot every evening, or stay open to vehicles. Which would you choose?",
-      options: ["people on foot only", "open to vehicles"],
-    },
-    {
-      id: "train", axis: "y", first: 1,
-      ask: "Two metro trains arrive together. One runs without a driver, as some Delhi Metro trains now do. Which one would you board?",
-      options: ["the one without a driver", "the one with a driver"],
-    },
-    {
-      id: "signal", axis: "x", first: -1,
-      ask: "At a big crossing, somebody has to wait longer. Should the signal favour vehicles, or people crossing on foot?",
-      options: ["vehicles", "people on foot"],
-    },
-    {
-      id: "routes", axis: "y", first: -1,
-      ask: "Suppose your city’s bus routes have not changed in 20 years. Should they stay the way people know them, or be drawn again from scratch?",
-      options: ["stay as they are", "be drawn again"],
-    },
+  // Statements to agree or disagree with. axis x: 1 is buses and walking, -1 is own vehicles.
+  // axis y: 1 is new ideas, -1 is tried and tested. key is the end that agreeing points to. Three of the
+  // six statements on each axis point each way, so agreeing with everything leads to the middle of the compass.
+  views: [
+    { id: "wide", axis: "x", key: -1, text: "A wide road is a sign of a good city." },
+    { id: "fail", axis: "y", key: 1, text: "A city should try new ideas even if some of them fail." },
+    { id: "metro", axis: "x", key: 1, text: "Anyone who lives near a metro station can manage without a car." },
+    { id: "counter", axis: "y", key: -1, text: "A person at a ticket counter is better than any app." },
+    { id: "parking", axis: "x", key: -1, text: "Parking outside a shop should be free." },
+    { id: "electric", axis: "y", key: 1, text: "Electric vehicles will solve more problems than they cause." },
+    { id: "slow", axis: "x", key: 1, text: "A good street is one where cars go slowly." },
+    { id: "works", axis: "y", key: -1, text: "A street that works should be left alone." },
+    { id: "freedom", axis: "x", key: -1, text: "Real freedom in a city means having your own vehicle." },
+    { id: "computers", axis: "y", key: 1, text: "Computers can manage traffic better than people can." },
+    { id: "entry", axis: "x", key: 1, text: "Cars should pay to enter the most crowded parts of a city." },
+    { id: "waste", axis: "y", key: -1, text: "Most new ideas for city transport are a waste of money." },
   ],
-  choiceRows: ["Definitely", "Probably", "I can’t choose", "Probably", "Definitely"],
+  viewAsk: "Do you agree or disagree?",
+  viewRows: ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"],
+
 
   guess: {
     id: "guess",
-    ask: "Out of 10 people in your city, how many would give that extra lane to buses only?",
+    after: "slow", // the statement it follows
+    ask: "Out of 10 people in your city, how many would agree that a good street is one where cars go slowly?",
   },
 
   mode: {
@@ -171,18 +127,18 @@ const CONTENT = {
   },
   scale: { left: "Own vehicles", right: "Buses and walking", top: "New ideas", bottom: "Tried and tested" },
   whereX: {
-    2: "When a city has to choose, you put buses and people on foot ahead of cars and two-wheelers.",
-    1: "When a city has to choose, you lean towards buses and people on foot.",
-    0: "When a city has to choose, you give cars and two-wheelers about as much as buses and people on foot.",
-    "-1": "When a city has to choose, you lean towards cars and two-wheelers.",
-    "-2": "When a city has to choose, you put cars and two-wheelers ahead of buses and people on foot.",
+    2: "You put buses and people on foot ahead of cars and two-wheelers.",
+    1: "You lean towards buses and people on foot.",
+    0: "You give buses and people on foot about the same weight as cars and two-wheelers.",
+    "-1": "You lean towards cars and two-wheelers.",
+    "-2": "You put cars and two-wheelers ahead of buses and people on foot.",
   },
   whereY: {
     2: "You would try a new idea now, before somebody else has proved it.",
     1: "You lean towards trying new ideas.",
     0: "On new ideas you go either way, depending on the case.",
     "-1": "You lean towards what is already known to work.",
-    "-2": "You want repairs and proof before anything new.",
+    "-2": "You want proof before anything new.",
   },
   habit: {
     text: "Psychologists call the pull of the familiar status quo bias. It can hide a better option. When a strike closed parts of the London Underground in 2014, about 1 in 20 of the travellers affected found a route they preferred and kept using it.",
@@ -277,19 +233,19 @@ const CONTENT = {
     agree: {
       title: "Your view and your weekday agree",
       text: "You lean towards {view}, and on most weekdays you go {by}. One may have led to the other. A study that followed the same travellers over time found that the way people travel shapes their views more than their views shape the way they travel.",
-      ask: "If you had to go {other} for a month, which of your 12 choices would change?",
+      ask: "If you had to go {other} for a month, which of your answers about the city would change?",
       sources: ["kroesen"],
     },
     middle: {
       title: "Your weekday may shape your view",
       text: "You are in the middle on this scale, and on most weekdays you go {by}. A study that followed the same travellers over time found that the way people travel shapes their views more than their views shape the way they travel.",
-      ask: "If you had to go {other} for a month, which of your 12 choices would change?",
+      ask: "If you had to go {other} for a month, which of your answers about the city would change?",
       sources: ["kroesen"],
     },
     hired: {
       title: "You travel between the two ends",
       text: "On most weekdays you go by auto, e-rickshaw or cab. You ride without owning the vehicle, and many people use it in a day. A study that followed the same travellers over time found that the way people travel shapes their views more than their views shape the way they travel.",
-      ask: "Which of your 12 choices did you make as a passenger in the back seat?",
+      ask: "Which of your answers about the city did you give as a passenger in the back seat?",
       sources: ["kroesen"],
     },
     views: { own: "cars and two-wheelers", shared: "buses and people on foot" },
@@ -297,31 +253,31 @@ const CONTENT = {
   },
 
   others: {
-    poll: "In Britain in 2020, 56% of people backed schemes for more walking and cycling, such as new cycle lanes, and they guessed that only 33% did.",
+    poll: "In a YouGov survey in the UK in 2026, 50% of people supported lower speed limits where they live, but only 38% thought that others would.",
     minority: {
       title: "You think few people agree with you",
-      text: "You would give the lane to buses, and you guessed that {n} in 10 people in your city would do the same. Such guesses are often too low, which psychologists call pluralistic ignorance. {poll}",
-      sources: ["yougov"],
+      text: "You agree that a good street is one where cars go slowly, and you guessed that {n} in 10 people in your city would agree too. Such guesses are often too low, which psychologists call pluralistic ignorance. {poll}",
+      sources: ["yougov", "walker"],
     },
     majority: {
       title: "You think most people agree with you",
-      text: "You guessed that {n} in 10 people in your city would choose as you did. People tend to overestimate how many others share their view, which psychologists call the false consensus effect.",
+      text: "You guessed that {n} in 10 people in your city think as you do about slow streets. People tend to overestimate how many others share their view, which psychologists call the false consensus effect.",
       sources: ["ross"],
     },
     against: {
-      title: "You think most people would pick buses",
-      text: "You chose the other side, and you guessed that {n} in 10 people in your city would give the lane to buses. Guesses usually run lower than that. {poll}",
+      title: "You think most people disagree with you",
+      text: "You disagree that a good street is one where cars go slowly, and you guessed that {n} in 10 people in your city would agree. That is more than most people expect of others. {poll}",
       sources: ["yougov"],
     },
     high: {
       title: "What you think your city wants",
-      text: "You guessed that {n} in 10 people in your city would give the lane to buses. Guesses usually run lower than that. {poll}",
+      text: "You guessed that {n} in 10 people in your city would agree that a good street is one where cars go slowly. That is more than most people expect of others. {poll}",
       sources: ["yougov"],
     },
-    neutral: {
+    low: {
       title: "What you think your city wants",
-      text: "You guessed that {n} in 10 people in your city would give the lane to buses. Guesses like this are often too low, which psychologists call pluralistic ignorance. {poll}",
-      sources: ["yougov"],
+      text: "You guessed that {n} in 10 people in your city would agree that a good street is one where cars go slowly. Guesses like this are often too low, which psychologists call pluralistic ignorance. {poll}",
+      sources: ["yougov", "walker"],
     },
     gap: "Nobody seems to have measured this in an Indian city yet.",
   },
@@ -329,11 +285,11 @@ const CONTENT = {
   contrast: {
     curious: {
       title: "Curious yourself, careful with your city",
-      text: "You score high on openness, and you still chose the tried and tested for your city. When a trial on a road fails, everybody who uses the road pays for it, and that may be your reason.",
+      text: "You score high on openness, and you still prefer the tried and tested for your city. When a trial on a road fails, everybody who uses the road pays for it, and that may be your reason.",
     },
     practical: {
       title: "Practical yourself, adventurous with your city",
-      text: "You score low on openness, and you still chose new ideas for your city. Would you want the first trial on the street where you live?",
+      text: "You score low on openness, and you still prefer new ideas for your city. Would you use one on its first day, or let others go first?",
     },
   },
 
@@ -344,7 +300,7 @@ const CONTENT = {
     form: "https://docs.google.com/forms/d/e/1FAIpQLSfn5aFaAYMAFmYl2h-k4efGWYxM7U1zx2eLWjtUSELB0nWvlw/viewform?usp=pp_url&entry.1070802732=word",
     promiseOff: "Your answers stay on this device. Nothing is sent or saved anywhere else.", // on the start page when form is empty
     title: "Give your answers to research",
-    why: "Answers like yours can show how people in a city choose, and how well they guess what others would choose.",
+    why: "Answers like yours can show what people in a city think of its streets, and how well they guess what others think.",
     who: "The answers go to the researcher behind {site}, who studies how people travel in Indian cities.",
     site: ["yellowmousepad.in", "https://yellowmousepad.in/"],
     how: "All 34 answers are sent through a Google Form, without your name, email address or phone number. The form does not show who sent them, so they cannot be removed later.",
@@ -366,7 +322,8 @@ const CONTENT = {
     samuelson: ["Samuelson and Zeckhauser, 1988", "https://doi.org/10.1007/BF00055564"],
     devos: ["De Vos, 2018", "https://doi.org/10.1016/j.tra.2018.08.034"],
     kroesen: ["Kroesen, Handy and Chorus, 2017", "https://doi.org/10.1016/j.tra.2017.05.013"],
-    yougov: ["YouGov for Cycling UK, 2020", "https://www.cyclinguk.org/press-release/new-research-finds-public-overestimates-opposition-new-bike-lanes-50"],
+    yougov: ["YouGov for Cycling UK, 2026", "https://www.cyclinguk.org/blog/cycle-routes-more-popular-people-think"],
+    walker: ["Walker and te Brömmelstroet, 2025", "https://pure.uva.nl/ws/files/270789897/Why_do_cars_get_a_free_ride.pdf"],
     ross: ["Ross, Greene and House, 1977", "https://doi.org/10.1016/0022-1031(77)90049-X"],
   },
 };

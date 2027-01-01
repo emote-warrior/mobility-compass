@@ -1,5 +1,5 @@
 /*
-  The page: start, 14 questions about the city, halfway point, 20 statements, result.
+  The page: start, questions about the city, halfway point, 20 statements about the person, result.
   Wording is in content.js, arithmetic in scoring.js and the sending of answers in send.js.
 */
 
@@ -7,11 +7,11 @@
   const STORE = "mobility-compass";
   const $ = (id) => document.getElementById(id);
 
-  // The guess comes straight after the choice it refers to. The usual mode closes the first part.
+  // The guess comes straight after the statement it refers to. The usual mode closes the first part.
   const steps = [
-    ...CONTENT.choices.flatMap((c) => {
-      const step = { kind: "choice", ...c };
-      return c.id === "lane" ? [step, { kind: "guess", ...CONTENT.guess }] : [step];
+    ...CONTENT.views.flatMap((v) => {
+      const step = { kind: "view", ...v, ask: v.text };
+      return v.id === CONTENT.guess.after ? [step, { kind: "guess", ...CONTENT.guess }] : [step];
     }),
     { kind: "mode", ...CONTENT.mode },
     { kind: "halfway" },
@@ -124,6 +124,8 @@
     const view = !current ? "start" : current.id ? "question" : current.kind;
     for (const id of ["start", "question", "halfway", "result"]) $(id).hidden = id !== view;
     $("how").hidden = view === "question" || view === "halfway";
+    $("scales-later").hidden = view !== "start";
+    $("scales").hidden = view === "start";
 
     if (view === "question") drawQuestion(current);
     if (view === "halfway") drawHalfway();
@@ -140,13 +142,10 @@
   // ---------- Questions ----------
 
   function optionsFor(s) {
-    if (s.kind === "statement") return CONTENT.statementRows.map((label, i) => [i + 1, label]);
+    const rows = { view: CONTENT.viewRows, statement: CONTENT.statementRows }[s.kind];
+    if (rows) return rows.map((label, i) => [i + 1, label]);
     if (s.kind === "mode") return s.options.map((o) => [o.id, o.label]);
     if (s.kind === "guess") return Array.from({ length: 11 }, (_, n) => [n, String(n)]);
-    return CONTENT.choiceRows.map((word, i) => {
-      if (i === 2) return [3, word];
-      return [i + 1, `${word} ${s.options[i < 2 ? 0 : 1]}`];
-    });
   }
 
   function choose(s, value, button) {
@@ -160,10 +159,11 @@
     setTimeout(() => go(step + 1), 200);
   }
 
+  const isStatement = (s) => s.kind === "view" || s.kind === "statement"; // about the city or about the person
+
   function drawQuestion(s) {
     const number = questions.indexOf(s) + 1;
-    const isStatement = s.kind === "statement";
-    const label = isStatement
+    const label = s.kind === "statement"
       ? fill(page.you, { n: number - cityCount, all: questions.length - cityCount })
       : fill(page.city, { n: number, all: cityCount });
 
@@ -198,16 +198,17 @@
       button.addEventListener("click", () => choose(s, value, button));
       rows.append(button);
     }
-    if (s.kind === "choice" || isStatement) rows.append(el("p", { class: "label keys" }, page.keys));
+    if (isStatement(s)) rows.append(el("p", { class: "label keys" }, page.keys));
     if (s.kind === "guess") rows.append(el("p", { class: "label" }, page.guessNote));
 
+    const lead = { view: CONTENT.viewAsk, statement: CONTENT.statementAsk }[s.kind];
     $("question").replaceChildren(
       bar,
       progress,
       el(
         "div",
         { class: "ask" },
-        el("div", null, isStatement ? el("p", { class: "label" }, CONTENT.statementAsk) : null, el("h1", null, s.ask)),
+        el("div", null, lead ? el("p", { class: "label" }, lead) : null, el("h1", null, s.ask)),
         rows
       )
     );
@@ -217,7 +218,7 @@
 
   document.addEventListener("keydown", (event) => {
     const s = steps[step];
-    if (!s || !(s.kind === "choice" || s.kind === "statement")) return;
+    if (!s || !isStatement(s)) return;
     if (event.ctrlKey || event.metaKey || event.altKey || !/^[1-5]$/.test(event.key)) return;
     $("question").querySelectorAll(".rows button")[Number(event.key) - 1].click();
   });
@@ -277,8 +278,8 @@
     );
   }
 
-  /* The plot with the position in words beside it, and below that whatever the page adds. */
-  function where(c, ...more) {
+  /* The plot with the position in words beside it, and around that whatever the page adds. */
+  function where(c, first, ...more) {
     return el(
       "div",
       { class: "where" },
@@ -286,19 +287,23 @@
       el(
         "div",
         { class: "words" },
-        el("p", null, `${CONTENT.whereX[c.x.zone]} ${CONTENT.whereY[c.y.zone]}`),
-        el("p", { class: "label" }, page.plotNote),
-        ...more
+        ...[
+          first,
+          el("p", null, `${CONTENT.whereX[c.x.zone]} ${CONTENT.whereY[c.y.zone]}`),
+          el("p", { class: "label" }, page.plotNote),
+          ...more,
+        ].filter(Boolean)
       )
     );
   }
 
   function drawHalfway() {
-    const c = SCORING.compass(CONTENT.choices, answers);
+    const c = SCORING.compass(CONTENT.views, answers);
     $("halfway").replaceChildren(
       board(c, page.halfwayLine),
       where(
         c,
+        el("p", null, page.scales),
         el("h2", null, page.halfwayTitle),
         el("p", null, page.halfwayText),
         el("button", { class: "main", type: "button", onclick: () => go(step + 1) }, page.go)
@@ -380,20 +385,19 @@
     return notice(words.differ, values, { ask: mode.side === -1 ? words.differ.ask.own : words.differ.ask.shared });
   }
 
-  /* What the person thinks others in the city would choose for the extra lane. */
+  /* What the person thinks others in the city would answer to the question before the guess. */
   function othersNotice() {
     const words = CONTENT.others;
-    const forBuses = answers.guess;
-    const own = Math.sign(3 - answers.lane); // 1 buses, -1 all vehicles, 0 could not choose
-    let kind = "neutral";
-    let n = forBuses;
-    if (own === 1 && forBuses <= 4) kind = "minority";
-    if (own === 1 && forBuses >= 6) kind = "majority";
-    if (own === -1 && forBuses >= 6) kind = "against";
-    if (own === 0 && forBuses >= 6) kind = "high";
-    if (own === -1 && forBuses <= 4) {
+    const guessed = answers.guess;
+    const own = Math.sign(answers[CONTENT.guess.after] - 3); // 1 agrees, -1 disagrees, 0 neither
+    let kind = guessed >= 5 ? "high" : "low";
+    let n = guessed;
+    if (own === 1 && guessed <= 4) kind = "minority";
+    if (own === 1 && guessed >= 6) kind = "majority";
+    if (own === -1 && guessed >= 6) kind = "against";
+    if (own === -1 && guessed <= 4) {
       kind = "majority";
-      n = 10 - forBuses;
+      n = 10 - guessed;
     }
     return notice(words[kind], { n, poll: words.poll }, { note: words.gap });
   }
@@ -405,7 +409,7 @@
   }
 
   function drawResult() {
-    const c = SCORING.compass(CONTENT.choices, answers);
+    const c = SCORING.compass(CONTENT.views, answers);
     const unreadable = SCORING.sameRowThroughout(CONTENT.statements, answers);
     const t = unreadable ? null : SCORING.traits(CONTENT.statements, answers);
     const line = t ? portrait(t) : null;
@@ -429,7 +433,7 @@
 
     const parts = [
       board(c, line),
-      where(c, el("p", null, CONTENT.habit.text), sourceLine(CONTENT.habit.sources)),
+      where(c, null, el("p", null, CONTENT.habit.text), sourceLine(CONTENT.habit.sources)),
       traits,
       el("div", { class: "section" }, el("h2", null, CONTENT.noticeTitle), el("div", { class: `notices of-${notices.length}` }, ...notices)),
       form && t ? researchPart() : null,
@@ -601,7 +605,7 @@
       });
     }
 
-    write(document.title, 48, 996, font(600, 32));
+    write($("name").textContent, 48, 996, font(600, 32));
     write(CONTENT.address, 48, 1032, font(400, 26), "soft");
 
     canvas.toBlob((blob) => {

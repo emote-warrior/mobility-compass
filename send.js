@@ -4,7 +4,7 @@
 */
 
 const SENDING = (() => {
-  const VERSION = 1; // raise this when the questions, their order or their options change
+  const VERSION = 2; // raise this when the questions, their order or their options change
 
   /* The names of the columns, in the order of the line. */
   function columns(questions) {

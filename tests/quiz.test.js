@@ -9,28 +9,35 @@ const CONTENT = require("../content.js");
 const SCORING = require("../scoring.js");
 const SENDING = require("../send.js");
 
-const { choices, statements } = CONTENT;
+const { views, statements } = CONTENT;
 
 /* Answers that tap the same row on every item of a list. */
 const sameRow = (items, row) => Object.fromEntries(items.map((item) => [item.id, row]));
 
-/* Choices answered firmly for one end of each scale, or "I can't choose" where the end is 0. */
+/* Statements about cities answered firmly for one end of each scale, or in the middle where the end is 0. */
 function answersFor(x, y) {
   const end = { x, y };
-  return Object.fromEntries(choices.map((c) => [c.id, 3 - 2 * end[c.axis] * c.first]));
+  return Object.fromEntries(views.map((v) => [v.id, 3 + 2 * end[v.axis] * v.key]));
 }
 
-/* Statements answered with the same score from 1 to 5 in the direction of each trait. */
+/* Statements about the person answered with the same score from 1 to 5 in the direction of each trait. */
 const statementsAt = (score) =>
   Object.fromEntries(statements.map((s) => [s.id, s.key === 1 ? score : 6 - score]));
 
+/* The questions in the order in which the quiz asks them. */
+const asked = [
+  ...views.flatMap((v) => (v.id === CONTENT.guess.after ? [v, CONTENT.guess] : [v])),
+  CONTENT.mode,
+  ...statements,
+];
+
 // ---------- The questions ----------
 
-test("each scale has six choices, and each end comes first in three of them", () => {
+test("each scale has six statements, and agreeing points each way in three of them", () => {
   for (const axis of ["x", "y"]) {
-    const own = choices.filter((c) => c.axis === axis);
+    const own = views.filter((v) => v.axis === axis);
     assert.equal(own.length, 6);
-    assert.equal(own.filter((c) => c.first === 1).length, 3);
+    assert.equal(own.filter((v) => v.key === 1).length, 3);
   }
 });
 
@@ -43,8 +50,14 @@ test("each trait has four statements, two of them turned round", () => {
 });
 
 test("no two questions share an id", () => {
-  const ids = [...choices, CONTENT.guess, CONTENT.mode, ...statements].map((q) => q.id);
+  const ids = asked.map((q) => q.id);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test("the start page and the part about sending give the right number of questions", () => {
+  const page = readFileSync(`${__dirname}/../index.html`, "utf8");
+  const counts = [...`${page} ${CONTENT.research.how}`.matchAll(/(\d+) (?:questions|answers are sent)/g)].map((found) => Number(found[1]));
+  assert.deepEqual(counts, [asked.length, asked.length, asked.length]);
 });
 
 test("every source that a text names exists and has a secure link", () => {
@@ -60,9 +73,9 @@ test("every source that a text names exists and has a secure link", () => {
 
 // ---------- The compass ----------
 
-test("the same row on every choice lands in the middle", () => {
+test("the same row on every statement lands in the middle", () => {
   for (let row = 1; row <= 5; row++) {
-    const c = SCORING.compass(choices, sameRow(choices, row));
+    const c = SCORING.compass(views, sameRow(views, row));
     assert.deepEqual([c.x.total, c.y.total], [0, 0]);
   }
 });
@@ -70,7 +83,7 @@ test("the same row on every choice lands in the middle", () => {
 test("all nine places can be reached, and each has a name", () => {
   for (const x of [-1, 0, 1]) {
     for (const y of [-1, 0, 1]) {
-      const c = SCORING.compass(choices, answersFor(x, y));
+      const c = SCORING.compass(views, answersFor(x, y));
       assert.deepEqual([c.x.position, c.y.position], [x, y]);
       assert.deepEqual([c.x.zone, c.y.zone], [2 * x, 2 * y]);
       assert.ok(CONTENT.places[`${x},${y}`]);
@@ -79,22 +92,22 @@ test("all nine places can be reached, and each has a name", () => {
 });
 
 test("an answer counts on one scale only", () => {
-  const before = SCORING.compass(choices, sameRow(choices, 3));
-  for (const choice of choices) {
-    const after = SCORING.compass(choices, { ...sameRow(choices, 3), [choice.id]: 1 });
-    const other = choice.axis === "x" ? "y" : "x";
-    assert.equal(after[choice.axis].total, 2 * choice.first);
+  const before = SCORING.compass(views, sameRow(views, 3));
+  for (const view of views) {
+    const after = SCORING.compass(views, { ...sameRow(views, 3), [view.id]: 5 });
+    const other = view.axis === "x" ? "y" : "x";
+    assert.equal(after[view.axis].total, 2 * view.key);
     assert.equal(after[other].total, before[other].total);
   }
 });
 
 test("random tapping mostly stays in the middle and is almost never called firm", () => {
-  const own = choices.filter((c) => c.axis === "x");
+  const own = views.filter((v) => v.axis === "x");
   const seen = { 0: 0, 1: 0, 2: 0 };
   for (let n = 0; n < 5 ** 6; n++) {
-    const answers = sameRow(choices, 3);
-    own.forEach((c, i) => (answers[c.id] = (Math.floor(n / 5 ** i) % 5) + 1));
-    seen[Math.abs(SCORING.compass(choices, answers).x.zone)]++;
+    const answers = sameRow(views, 3);
+    own.forEach((v, i) => (answers[v.id] = (Math.floor(n / 5 ** i) % 5) + 1));
+    seen[Math.abs(SCORING.compass(views, answers).x.zone)]++;
   }
   assert.ok(seen[0] / 5 ** 6 > 0.65, `middle ${seen[0] / 5 ** 6}`);
   assert.ok(seen[2] / 5 ** 6 < 0.05, `firm ${seen[2] / 5 ** 6}`);
@@ -141,13 +154,6 @@ test("the same row on all 20 statements is noticed", () => {
 });
 
 // ---------- Sending the answers ----------
-
-/* The questions in the order in which the quiz asks them. */
-const asked = [
-  ...choices.flatMap((c) => (c.id === "lane" ? [c, CONTENT.guess] : [c])),
-  CONTENT.mode,
-  ...statements,
-];
 
 test("sending is either switched off or set up with a link that works", () => {
   const { form, who } = CONTENT.research;
