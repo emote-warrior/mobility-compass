@@ -608,14 +608,14 @@
     write($("name").textContent, 48, 996, font(600, 32));
     write(CONTENT.address, 48, 1032, font(400, 26), "soft");
 
-    canvas.toBlob((blob) => {
-      const address = URL.createObjectURL(blob);
-      slot.replaceChildren(
-        el("p", { class: "label" }, page.pictureNote, el("a", { href: address, download: "mobility-compass.png" }, page.pictureLink), "."),
-        el("img", { src: address, width: canvas.width, height: canvas.height, alt: fill(page.pictureAlt, { place: placeName(c), line: line || "" }) })
-      );
-      slot.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, "image/png");
+    // canvas.toBlob would be shorter, but a browser may take seconds to answer it.
+    const bytes = Uint8Array.from(atob(canvas.toDataURL("image/png").split(",")[1]), (letter) => letter.charCodeAt(0));
+    const address = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+    slot.replaceChildren(
+      el("p", { class: "label" }, page.pictureNote, el("a", { href: address, download: "mobility-compass.png" }, page.pictureLink), "."),
+      el("img", { src: address, width: canvas.width, height: canvas.height, alt: fill(page.pictureAlt, { place: placeName(c), line: line || "" }) })
+    );
+    slot.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- Start ----------
